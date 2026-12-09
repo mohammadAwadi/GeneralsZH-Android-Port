@@ -8,6 +8,61 @@
 > release. If you saw this described anywhere as an "official" release, that's
 > wrong — please don't spread it further.
 
+---
+
+## ⚔️ Alwadi Edition
+
+> **This repository is a modified version** of
+> [MYSOREZ/GeneralsZH-Android-Port](https://github.com/MYSOREZ/GeneralsZH-Android-Port), made by
+> **Mohammad Alwadi**. It is not the official build of that project: problems found in this
+> edition should be reported [here](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/issues),
+> not to the original project. Everything below this section is the original project's README.
+
+**[⬇️ Download the latest Alwadi Edition APK](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/releases/latest)**
+
+### What's new in this edition
+
+**Cheat menu (floating button)** — single-player only; hidden in multiplayer games.
+- **Touch of Destruction** (formerly Hand of God) works on touch: while it is on, tapping any unit or building destroys it, even with units selected.
+- **Instant Build (All Players)** — every side, AI included; a second tap turns it off for all.
+- **Switch Teams** only cycles through playable sides still in the match.
+- **Diplomacy** — every side in its own colour, with **Enemy / Ally** between *any* two sides, both ways. AI players re-pick their targets at once.
+  - **Last side standing** — when on, only the last surviving side wins, allies included.
+  - **Betrayal** — destroying 3 units or buildings of an ally makes it a permanent enemy.
+- **New look** — round gradient button, dark card with colour-coded **collapsible** sections.
+- **Hide / show** — long press (or *Hide button*) turns it into a draggable edge tab; tap the tab to bring it back. Fades when idle. A *Show cheat button* switch in the launcher.
+
+**Game fixes**
+- **Mods:** an enabled mod's files take priority over loose base-game files such as `Data/Scripts` — no more deleting the Scripts folder to make a mod's scripts work.
+- The base game (Generals) builds again with release cheats enabled.
+
+**App & build**
+- Engine over-the-air updates are **off** in this edition, so they cannot replace its engine changes; online settings still update.
+- `scripts/build/android/build-dual-local-wsl.sh` — local WSL/Linux build of the 30 Hz and 60 Hz engines (separate build directories, ccache) and the APK, using your own NDK and vcpkg.
+
+<details>
+<summary><b>بالعربية</b></summary>
+
+<div dir="rtl">
+
+**نسخة معدّلة** من مشروع [MYSOREZ/GeneralsZH-Android-Port](https://github.com/MYSOREZ/GeneralsZH-Android-Port)، بواسطة **Mohammad Alwadi**. ليست النسخة الرسمية لذلك المشروع، فأبلغ عن مشاكل هذه النسخة [هنا](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/issues).
+
+- **قائمة الغش** (اللعب الفردي فقط): لمسة دمار تعمل باللمس، بناء فوري للجميع، دبلوماسية كاملة بين كل الأطراف (عدو / حليف)، خيار "حتى آخر لاعب"، وقاعدة الخيانة.
+- **شكل جديد** بأقسام قابلة للطي، وإخفاء الزر في لسان على حافة الشاشة.
+- **المودات:** ملفات المود تتقدّم على ملفات اللعبة المفكوكة، فلا حاجة لحذف مجلد Scripts.
+- **تحديثات المحرك التلقائية معطّلة** في هذه النسخة حتى لا تستبدل تعديلاتها.
+
+</div>
+</details>
+
+**Support the modifier:** if you'd like to thank Mohammad Alwadi for this edition, you can send an optional gift via
+[PayPal](https://paypal.me/alwadimoha). To support the original Android port, see
+[Support the project](#support-the-project) below.
+
+No game assets are included — you need your own copy of the game. Engine code is GPL v3, as in the original project.
+
+---
+
 <p align="center">
   <a href="https://github.com/MYSOREZ/GeneralsZH-Android-Port/releases/latest"><img alt="Download the latest APK" src="https://img.shields.io/github/v/release/MYSOREZ/GeneralsZH-Android-Port?label=Download%20APK&style=for-the-badge&logo=android&logoColor=white&color=3DDC84"></a>
   <a href="https://gitverse.ru/MYSOREZ/Generals_ZeroHour/releases"><img alt="Mirror on GitVerse" src="https://img.shields.io/badge/Mirror-GitVerse-5B5BD6?style=for-the-badge"></a>
@@ -344,6 +399,9 @@ work that this repo inherits everywhere:
   [GeneralsOnline](https://www.playgenerals.online), the online service and PC client
   whose client this port brings to Android, and whose community data patch and
   maps the launcher downloads
+- **[mohammadAwadi/GeneralsZH-Android-Port](https://github.com/mohammadAwadi/GeneralsZH-Android-Port)
+  (Alwadi Edition)** — a modified version of the Android port below, by **Mohammad Alwadi**:
+  cheat menu, diplomacy, mod file priority, local build script (see the Alwadi Edition section at the top)
 - **This fork** — the Android port (the GeneralsOnline client on Android,
   touch controls, in-app launcher, language packs, device
   bring-up), plus engine fixes throughout, offered upstream
