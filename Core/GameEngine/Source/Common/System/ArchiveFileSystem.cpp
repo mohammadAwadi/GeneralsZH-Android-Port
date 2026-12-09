@@ -575,6 +575,30 @@ ArchiveFileSystem::ArchivedDirectoryInfoResult ArchiveFileSystem::getArchivedDir
 	return result;
 }
 
+// GeneralsX @bugfix Android port 08/12/2026 Whether the copy of filename the archives would serve
+// (instance 0, the highest priority) comes from a mod switched on in the launcher's Mods screen.
+// StdLocalFileSystem uses it to hide the base game's loose file of the same name while the mod is
+// on: loose files always beat archives, so a loose Data/Scripts/SkirmishScripts.scb (shipped with
+// the retail game) made every mod's own scripts unreachable, and players had to delete the folder.
+// Read-only lookup in the in-memory directory tree; absolute paths never match.
+Bool ArchiveFileSystem::isProvidedByManagedMod(const Char *filename) const
+{
+	if (m_managedModArchives.empty() || filename == nullptr || filename[0] == '\0')
+		return FALSE;
+
+	ArchiveFile *archive = getArchiveFile(AsciiString(filename), 0);
+	if (archive == nullptr)
+		return FALSE;
+
+	for (size_t i = 0; i < m_managedModArchives.size(); ++i)
+	{
+		ArchiveFileMap::const_iterator it = m_archiveFileMap.find(m_managedModArchives[i]);
+		if (it != m_archiveFileMap.end() && it->second == archive)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 File * ArchiveFileSystem::openFile(const Char *filename, Int access, FileInstance instance)
 {
 	ArchiveFile* archive = getArchiveFile(filename, instance);

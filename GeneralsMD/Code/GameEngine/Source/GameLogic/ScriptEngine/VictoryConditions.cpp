@@ -50,6 +50,7 @@
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/ScriptActions.h"
 #include "GameLogic/VictoryConditions.h"
+#include "GameLogic/GXSinglePlayerCheat.h"
 #include "GameNetwork/GameInfo.h"
 #include "GameNetwork/NetworkDefs.h"
 
@@ -143,12 +144,28 @@ void VictoryConditions::reset()
 	m_endFrame = 0;
 
 	m_victoryConditions = VICTORY_NOBUILDINGS | VICTORY_NOUNITS;
+
+	// GeneralsX: the cheat menu's diplomacy state belongs to one match.
+	GXSinglePlayerCheat::resetDiplomacyState();
 }
 
 //-------------------------------------------------------------------------------------------------
 Bool VictoryConditions::multipleAlliancesExist()
 {
 	Player* alive = nullptr;
+
+	// GeneralsX @feature Android port 09/12/2026 "Last side standing" (cheat menu, diplomacy): the
+	// match goes on while more than one side is undefeated, allies or not.
+	if (GXSinglePlayerCheat::diplomacyState().lastManStanding)
+	{
+		Int undefeated = 0;
+		for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
+		{
+			if (m_players[i] && !hasSinglePlayerBeenDefeated(m_players[i]))
+				++undefeated;
+		}
+		return undefeated > 1;
+	}
 
 	for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
 	{
@@ -270,6 +287,17 @@ Player* VictoryConditions::findFirstUndefeatedPlayer()
 //-------------------------------------------------------------------------------------------------
 void VictoryConditions::markAllianceVictorious(Player* victoriousPlayer)
 {
+	// GeneralsX: with "last side standing" only the survivor has won, not its (defeated) allies.
+	if (GXSinglePlayerCheat::diplomacyState().lastManStanding)
+	{
+		for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
+		{
+			if (m_players[i] == victoriousPlayer)
+				m_isVictorious[i] = true;
+		}
+		return;
+	}
+
 	for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
 	{
 		Player* player = m_players[i];

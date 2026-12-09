@@ -114,6 +114,7 @@
 #include "Common/MiscAudio.h"
 #include "Common/AudioEventInfo.h"
 #include "Common/DynamicAudioEventInfo.h"
+#include "GameLogic/GXSinglePlayerCheat.h"
 
 
 #ifdef DEBUG_OBJECT_ID_EXISTS
@@ -3011,6 +3012,53 @@ Bool Object::isMobile() const
 }
 
 //-------------------------------------------------------------------------------------------------
+// GeneralsX @feature Android port 09/12/2026 Betrayal (cheat menu diplomacy, GXSinglePlayerCheat.h):
+// a human player who destroys BETRAYAL_KILLS units or buildings of an ally, by any means, makes that
+// ally an enemy for good. Logic, so a replay repeats it; single-human games only.
+static void gxRecordAllyKill(Player *killer, Player *victim)
+{
+	if (killer == nullptr || victim == nullptr || killer == victim || killer->getPlayerType() != PLAYER_HUMAN
+		|| !GXSinglePlayerCheat::allowedInLogic())
+		return;
+	if (killer->getRelationship(victim->getDefaultTeam()) != ALLIES)
+		return;
+
+	const Int k = killer->getPlayerIndex();
+	const Int v = victim->getPlayerIndex();
+	if (k < 0 || v < 0 || k >= MAX_PLAYER_COUNT || v >= MAX_PLAYER_COUNT)
+		return;
+
+	GXSinglePlayerCheat::DiplomacyState &state = GXSinglePlayerCheat::diplomacyState();
+	if (state.allyKills[k][v] < 255)
+		++state.allyKills[k][v];
+	if (state.allyKills[k][v] < GXSinglePlayerCheat::BETRAYAL_KILLS)
+		return;
+
+	state.betrayed[k][v] = TRUE;
+	state.betrayed[v][k] = TRUE;
+	killer->setPlayerRelationship(victim, ENEMIES);
+	victim->setPlayerRelationship(killer, ENEMIES);
+
+	// The betrayed side turns on the traitor; everyone else re-checks its target.
+	for (Int n = 0; n < ThePlayerList->getPlayerCount(); ++n)
+	{
+		Player *player = ThePlayerList->getNthPlayer(n);
+		if (player != nullptr)
+			player->gxDiplomacyChanged(player == victim ? killer : nullptr);
+	}
+
+	if (TheInGameUI != nullptr)
+	{
+		UnicodeString text(L"Betrayal: ");
+		text.concat(victim->getPlayerDisplayName());
+		text.concat(L" is now the enemy of ");
+		text.concat(killer->getPlayerDisplayName());
+		text.concat(L" for good");
+		TheInGameUI->messageNoFormat(text);
+	}
+}
+
+//-------------------------------------------------------------------------------------------------
 void Object::scoreTheKill( const Object *victim )
 {
 	// Do stuff that has nothing to do with experience points here, like tell our Player we killed something
@@ -3035,6 +3083,8 @@ void Object::scoreTheKill( const Object *victim )
 	{
 		victimController->getScoreKeeper()->addObjectLost(victim);
 	}
+
+	gxRecordAllyKill(controller, victimController);
 
 	Relationship r = getRelationship(victim);
 	if (r != ENEMIES)

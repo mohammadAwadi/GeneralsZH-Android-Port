@@ -71,6 +71,7 @@ public:	// AIPlayer interface methods.
 	virtual Bool checkBridges(Object *unit, Waypoint *way) override;
 
 	virtual Player *getAiEnemy() override;	///< Solo AI attacks based on scripting.  Only skirmish auto-acquires an enemy at this point.  jba.
+	virtual void gxDiplomacyChanged(Player *preferredEnemy) override;
 
 protected:
 

@@ -545,6 +545,28 @@ void AISkirmishPlayer::acquireEnemy()
 /**
 	Get the AI's enemy.  Recalc if it has been a while (20 seconds.)
 */
+// GeneralsX @feature Android port 09/12/2026 The cheat menu's diplomacy changed who is whose enemy
+// (GameLogicDispatch, GXSinglePlayerCheat::SET_DIPLOMACY). The target enemy is otherwise kept until
+// it is crippled (acquireEnemy), so a side made an ally kept marching on its old target and a side
+// made an enemy never turned on its new one. preferredEnemy, when given and really an enemy now,
+// becomes the target at once; otherwise a target that is no longer an enemy is dropped and a new one
+// is picked on the next check, which is made right away.
+void AISkirmishPlayer::gxDiplomacyChanged(Player *preferredEnemy)
+{
+	if (preferredEnemy != nullptr && preferredEnemy != m_player
+		&& m_player->getRelationship(preferredEnemy->getDefaultTeam()) == ENEMIES)
+	{
+		m_currentEnemy = preferredEnemy;
+		m_frameToCheckEnemy = TheGameLogic->getFrame() + 5*LOGICFRAMES_PER_SECOND;
+		return;
+	}
+	if (m_currentEnemy != nullptr && m_player->getRelationship(m_currentEnemy->getDefaultTeam()) != ENEMIES)
+	{
+		m_currentEnemy = nullptr;
+		m_frameToCheckEnemy = 0;
+	}
+}
+
 Player *AISkirmishPlayer::getAiEnemy()
 {
 	if (TheGameLogic->getFrame()>=m_frameToCheckEnemy) {

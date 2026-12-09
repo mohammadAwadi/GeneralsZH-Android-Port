@@ -326,7 +326,7 @@
     <string name="setup_switch_logging">Collect logs</string>
     <string name="setup_switch_logging_desc">Write game, crash and network logs to the device. Turn off to keep nothing in the background; the logs stay off until you turn this back on. Needed for bug reports.</string>
     <string name="setup_card_updates">Updates</string>
-    <string name="setup_updates_help">Newer engine builds come straight from the project\'s GitHub, without reinstalling the APK. Every update is signed; anything without a valid signature is ignored. Network settings and network game data are on the GeneralsOnline account screen.</string>
+    <string name="setup_updates_help">Settings for online play (server lists) and the support card come from the original project\'s GitHub, signed; anything without a valid signature is ignored. Engine updates are turned off in this modified version, so they cannot replace its own engine changes. Network settings and network game data are on the GeneralsOnline account screen.</string>
     <string name="setup_updates_status">Engine: %1$s · Last check: %2$s</string>
     <string name="setup_updates_engine_bundled">built-in, build %1$d</string>
     <string name="setup_updates_engine_updated">updated, build %1$d</string>
@@ -527,4 +527,10 @@
     <string name="setup_langpack_update_done">Translation updated: %1$s</string>
     <string name="setup_switch_subtitles">Show subtitles</string>
     <string name="setup_switch_subtitles_desc">The text of what is said in the missions and the Generals Challenge: radio chatter, the generals\' taunts. The game has these texts but never showed them. Takes effect at the next start of the game. On by default when the game\'s text is in a language you have.</string>
+    <string name="setup_switch_cheat_button">Show cheat button</string>
+    <string name="setup_switch_cheat_button_desc">The floating GX button in Zero Hour skirmish and campaign games (never in multiplayer). In-game, a long press on it or \'Hide button\' in its menu tucks it into a thin tab on the screen edge; tap the tab to bring it back.</string>
+    <string name="about_modified_by">Modified version by Mohammad Alwadi (cheat menu, diplomacy, mod and gameplay fixes), based on GeneralsZH-Android-Port by MYSOREZ and the projects credited in its README. Not the official build. Engine code under GPL v3.</string>
+    <string name="modifier_support_title">Support the modifier</string>
+    <string name="modifier_support_body">The cheat menu, diplomacy and fixes in this version are made by Mohammad Alwadi. If you would like to thank him, you can send a gift through PayPal. Entirely optional: the app is free, and you need your own copy of the game. To support the original Android port, see the next card.</string>
+    <string name="modifier_support_paypal">Send a gift with PayPal</string>
 </resources>

@@ -321,6 +321,7 @@
                 "RTS_BUILD_CORE_TOOLS": "OFF",
                 "RTS_BUILD_ZEROHOUR_TOOLS": "OFF",
                 "RTS_BUILD_ZEROHOUR_EXTRAS": "OFF",
+                "RTS_DEBUG_CHEATS": "ON",
                 "RTS_GAMEMEMORY_ENABLE": "OFF"
             },
             "environment": {

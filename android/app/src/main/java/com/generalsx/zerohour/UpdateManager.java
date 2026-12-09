@@ -62,6 +62,14 @@ import java.util.zip.GZIPInputStream;
 final class UpdateManager {
     private static final String TAG = "GXUpdate";
 
+    /**
+     * Mohammad Alwadi's modified build: engine updates are off. The updates branch above serves the
+     * original project's engine, which has none of this build's engine changes (cheat menu, Touch of
+     * Destruction, diplomacy, mod file priority); loading it would silently undo them. Settings and
+     * the support card still update -- online play needs the server lists.
+     */
+    static final boolean ENGINE_UPDATES_ENABLED = false;
+
     /** Where every update branch is served from; the branch is the channel's. */
     static final String RAW_ROOT =
         "https://raw.githubusercontent.com/MYSOREZ/GeneralsZH-Android-Port/";
@@ -193,6 +201,10 @@ final class UpdateManager {
 
     /** The downloaded engine that is ready to run, or 0 if the APK's own engine should run. */
     static int activeEngineSeq(Context ctx) {
+        // Also ignores an engine downloaded before this build was installed over the original.
+        if (!ENGINE_UPDATES_ENABLED) {
+            return 0;
+        }
         int seq = readInt(activeEngineMarker(ctx));
         if (seq <= 0 || seq <= bundledEngineSeq(ctx) || seq == readInt(badEngineMarker(ctx))) {
             return 0;
@@ -328,7 +340,7 @@ final class UpdateManager {
             r.supportUpdated = applySupport(ctx, manifest.optJSONObject("support"));
 
             JSONObject engine = manifest.optJSONObject("engine");
-            if (engine != null && withEngine) {
+            if (engine != null && withEngine && ENGINE_UPDATES_ENABLED) {
                 applyEngine(ctx, engine, r);
             }
 

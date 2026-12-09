@@ -640,7 +640,7 @@ GameMessageDisposition LookAtTranslator::translateGameMessage(const GameMessage 
 #endif // #if defined(RTS_DEBUG)
 
 		// ------------------------------------------------------------------------
-#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
 		case GameMessage::MSG_CHEAT_DESHROUD:
 		{
 			if (!TheGameLogic->isInMultiplayerGame())
@@ -649,7 +649,7 @@ GameMessageDisposition LookAtTranslator::translateGameMessage(const GameMessage 
 			}
 			break;
 		}
-#endif // #if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#endif // #if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
 
 		// ------------------------------------------------------------------------
 #if defined(RTS_DEBUG)

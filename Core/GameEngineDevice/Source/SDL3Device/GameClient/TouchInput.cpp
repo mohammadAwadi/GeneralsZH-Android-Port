@@ -43,6 +43,11 @@
 #include "GameClient/SelectionXlat.h"
 #include "GameClient/View.h"
 #include "GameLogic/Object.h"
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
+#include "Common/GameAudio.h"
+#include "Common/MiscAudio.h"
+#include "GameLogic/GameLogic.h"
+#endif
 
 namespace
 {
@@ -209,6 +214,37 @@ namespace
 		return TRUE;
 	}
 
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
+	/**
+		GeneralsX @bugfix Android port 08/12/2026 "Touch of Destruction" (the Hand-Of-God cheat,
+		cheat overlay button) on touch. The mode lives in SelectionTranslator, which only sees
+		mouse clicks; battlefield taps are resolved here and never reach it, so on a touchscreen
+		the cheat toggled ON and then did nothing. While it is on, the object under the finger --
+		enemy, civilian or your own -- is destroyed instead of being selected or ordered.
+		Single-player only, like every cheat in the overlay.
+	*/
+	Bool touchOfDestructionTap(const ICoord2D &pixel)
+	{
+		if (TheSelectionTranslator == nullptr || !TheSelectionTranslator->isHandOfGodSelectionMode())
+			return FALSE;
+
+		if (TheGameLogic == nullptr || TheGameLogic->isInMultiplayerGame() || TheMessageStream == nullptr)
+			return FALSE;
+
+		Drawable *draw = pickForOrder(pixel);
+		Object *obj = draw ? draw->getObject() : nullptr;
+		if (obj == nullptr || obj->isEffectivelyDead())
+			return FALSE;	// empty ground: an ordinary tap (deselect, move)
+
+		if (TheAudio != nullptr)
+			TheAudio->addAudioEvent(&TheAudio->getMiscAudio()->m_noCanDoSound);
+
+		GameMessage *msg = TheMessageStream->appendMessage(GameMessage::MSG_DEBUG_KILL_OBJECT);
+		msg->appendObjectIDArgument(obj->getID());
+		return TRUE;
+	}
+#endif
+
 }  // anonymous namespace
 
 namespace TouchInput
@@ -297,6 +333,12 @@ namespace TouchInput
 		//     finger, your own units included, is the target -- never a selection.
 		if (forceAttackTap(pixel))
 			return;
+
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
+		// 1c. Touch of Destruction (cheat overlay): the tapped object is destroyed.
+		if (touchOfDestructionTap(pixel))
+			return;
+#endif
 
 		Coord3D pos;
 		const Bool onTerrain = TheTacticalView->screenToTerrain(&pixel, &pos);

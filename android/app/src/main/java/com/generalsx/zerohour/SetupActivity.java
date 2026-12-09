@@ -525,6 +525,13 @@ public class SetupActivity extends Activity {
         skipIntro.setOnCheckedChangeListener((button, checked) ->
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
 
+        // GeneralsX @feature Android port 09/12/2026 Whether the floating cheat button (CheatOverlayView)
+        // appears in Zero Hour at all. On by default; in-game it can still be tucked into an edge tab.
+        SwitchCompat cheatButton = UiKit.switchRow(game,
+            getString(R.string.setup_switch_cheat_button), getString(R.string.setup_switch_cheat_button_desc));
+        cheatButton.setChecked(CheatOverlayView.isEnabled(this));
+        cheatButton.setOnCheckedChangeListener((button, checked) -> CheatOverlayView.setEnabled(this, checked));
+
         // GeneralsX @feature Android port 18/10/2026 The Mods screen (ModManagerActivity): which mods
         // the next game starts with, and in what order.
         // GeneralsX @tweak Android port 19/10/2026 Installed but all off is not "No mods" (owner read
@@ -726,13 +733,25 @@ public class SetupActivity extends Activity {
         UiKit.supporting(about, getString(R.string.setup_subtitle));
         UiKit.chip(about, R.drawable.ic_gzh_check, versionLabel(),
             R.color.gzh_primary, R.color.gzh_surface_container_high);
+        // A modified version must say so (GPL v3 and EA's additional terms, LICENSE.md).
+        UiKit.supporting(about, getString(R.string.about_modified_by));
 
+        buildModifierSupportSection(page);
         buildSupportSection(page);
 
         LinearLayout help = UiKit.card(page);
         UiKit.sectionHeader(help, R.drawable.ic_gzh_doc,
             getString(R.string.setup_card_how_it_works), false);
         UiKit.supporting(help, getString(R.string.setup_how_it_works_body));
+    }
+
+    /** Mohammad Alwadi's own card: an optional gift for this modified version, apart from the original project's. */
+    private void buildModifierSupportSection(LinearLayout page) {
+        LinearLayout card = UiKit.card(page);
+        UiKit.sectionHeader(card, R.drawable.ic_gzh_heart, getString(R.string.modifier_support_title), false);
+        UiKit.supporting(card, getString(R.string.modifier_support_body));
+        UiKit.listRow(card, R.drawable.ic_gzh_globe, getString(R.string.modifier_support_paypal),
+            "paypal.me/alwadimoha", () -> openSupportLink("https://paypal.me/alwadimoha"));
     }
 
     // GeneralsX @feature Android port 03/10/2026 README "Support the project", in the launcher.

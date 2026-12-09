@@ -270,7 +270,7 @@ SelectionTranslator::SelectionTranslator()
 	TheSelectionTranslator = this;
 
 #if defined(RTS_DEBUG) || defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
-  m_HandOfGodSelectionMode = FALSE;
+        m_HandOfGodSelectionMode = FALSE;
 #endif
 }
 
@@ -363,7 +363,11 @@ GameMessageDisposition SelectionTranslator::translateGameMessage(const GameMessa
 {
 	GameMessageDisposition disp = KEEP_MESSAGE;
 
-	if(	!TheInGameUI->getInputEnabled() )
+	if (!TheInGameUI->getInputEnabled()
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
+        && msg->getType() != GameMessage::MSG_CHEAT_TOGGLE_HAND_OF_GOD_MODE
+#endif
+        )
 	{
 		//Keep the message so the other translators (WindowXlat) can handle.
 		if( m_dragSelecting )
@@ -497,7 +501,7 @@ GameMessageDisposition SelectionTranslator::translateGameMessage(const GameMessa
 			disp = onMetaOptions(msg);
 			break;
 		}
-#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
 		case GameMessage::MSG_CHEAT_TOGGLE_HAND_OF_GOD_MODE: //NOTICE THE DIFFERENT NAME!!!!!!!!!!!!!!!!!!!!!!!!!!ML
 		{
 			disp = onCheatToggleHandOfGodMode(msg);
@@ -766,6 +770,29 @@ GameMessageDisposition SelectionTranslator::onMouseLeftClick(MAYBE_UNUSED const 
 		return KEEP_MESSAGE;
 	}
 
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
+	// GeneralsX @feature Android port 08/12/2026 "Touch of Destruction" (Hand-Of-God mode): the tapped
+	// object is destroyed even when units are already selected. Before, a tap on an enemy with units
+	// selected became an attack order (context command) and the cheat never fired, so it looked broken.
+	// Single-player only; the kill goes through MSG_DEBUG_KILL_OBJECT like the original mode.
+	if (m_HandOfGodSelectionMode && TheGameLogic && !TheGameLogic->isInMultiplayerGame()
+		&& (isPoint || drawablesThatWillSelect.size() == 1))
+	{
+		for (DrawableListIt killIt = drawablesThatWillSelect.begin(); killIt != drawablesThatWillSelect.end(); ++killIt)
+		{
+			Drawable *killDraw = *killIt;
+			Object *killObj = killDraw ? killDraw->getObject() : nullptr;
+			if (killObj == nullptr || killObj->isEffectivelyDead())
+				continue;
+
+			TheAudio->addAudioEvent(&TheAudio->getMiscAudio()->m_noCanDoSound);
+			GameMessage *killMsg = TheMessageStream->appendMessage(GameMessage::MSG_DEBUG_KILL_OBJECT);
+			killMsg->appendObjectIDArgument(killObj->getID());
+			return DESTROY_MESSAGE;
+		}
+	}
+#endif
+
 	SelectionInfo si;
 	if (contextCommandForNewSelection(currentList, &drawablesThatWillSelect, &si, isPoint))
 	{
@@ -970,8 +997,8 @@ GameMessageDisposition SelectionTranslator::onMouseLeftClick(MAYBE_UNUSED const 
 
 		if (newDrawablesSelected == 1 && draw)
 		{
-#if defined(RTS_DEBUG) || defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
-			if (m_HandOfGodSelectionMode && draw)
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
+                        if (m_HandOfGodSelectionMode && draw)
 			{
 				Object* obj = draw->getObject();
 				if (obj)
@@ -1363,14 +1390,14 @@ GameMessageDisposition SelectionTranslator::onMetaOptions(MAYBE_UNUSED const Gam
 	return KEEP_MESSAGE;
 }
 
-#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
 
 GameMessageDisposition SelectionTranslator::onCheatToggleHandOfGodMode(MAYBE_UNUSED const GameMessage *msg)
 {
 	if ( !TheGameLogic->isInMultiplayerGame() )
 	{
 		m_HandOfGodSelectionMode = !m_HandOfGodSelectionMode;
-		TheInGameUI->message( L"Hand-Of-God Mode is %s", m_HandOfGodSelectionMode ? L"ON" : L"OFF" );
+		TheInGameUI->message( L"Touch of Destruction is %s", m_HandOfGodSelectionMode ? L"ON" : L"OFF" );
 		return DESTROY_MESSAGE;
 	}
 

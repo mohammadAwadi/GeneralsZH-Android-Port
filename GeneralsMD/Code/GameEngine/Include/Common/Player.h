@@ -448,6 +448,8 @@ public:
 
 	/// Get the enemy an ai player is currently focused on.  NOTE - Can be nullptr.
 	Player  *getCurrentEnemy();
+	/// GeneralsX: tell this player's AI (if any) that relationships changed (AIPlayer::gxDiplomacyChanged).
+	void gxDiplomacyChanged(Player *preferredEnemy);
 
 	/// Is this player a skirmish ai player?
 	Bool isSkirmishAIPlayer();

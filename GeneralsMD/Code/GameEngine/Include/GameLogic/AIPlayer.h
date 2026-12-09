@@ -180,6 +180,7 @@ public: // AIPlayer interface, may be overridden by AISkirmishPlayer.  jba.
 
 	virtual Bool isSkirmishAI() {return false;}
 	virtual Player *getAiEnemy() {return nullptr;}	///< Solo AI attacks based on scripting.  Only skirmish auto-acquires an enemy at this point.  jba.
+	virtual void gxDiplomacyChanged(Player *preferredEnemy) {}	///< GeneralsX: relationships changed by the cheat menu; re-pick the target enemy
 	virtual Bool checkBridges(Object *unit, Waypoint *way) {return false;}
 	virtual void repairStructure(ObjectID structure);
 

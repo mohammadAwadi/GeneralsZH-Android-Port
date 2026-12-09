@@ -26,6 +26,7 @@
 // Stephan Vedder, April 2025
 ////////////////////////////////////////////////////////////
 
+#include "Common/ArchiveFileSystem.h"
 #include "Common/AsciiString.h"
 #include "Common/GameMemory.h"
 #include "Common/PerfTimer.h"
@@ -349,6 +350,16 @@ static std::filesystem::path resolveFilenameFromWindowsPath(const Char *filename
 	return path;
 }
 
+// GeneralsX @bugfix Android port 08/12/2026 A loose game file is hidden from reads while a mod
+// switched on in the launcher's Mods screen provides the same file in its .big archives, so the
+// mod's copy is the one the game reads (see ArchiveFileSystem::isProvidedByManagedMod). Same effect
+// as deleting the loose file (e.g. Data/Scripts) by hand, without touching it: with the mod off the
+// game sees it again. Writes are never affected.
+static Bool gxHiddenByManagedMod(const Char *filename)
+{
+	return TheArchiveFileSystem != nullptr && TheArchiveFileSystem->isProvidedByManagedMod(filename);
+}
+
 File * StdLocalFileSystem::openFile(const Char *filename, Int access, size_t bufferSize)
 {
 	//USE_PERF_TIMER(StdLocalFileSystem_openFile)
@@ -361,6 +372,10 @@ File * StdLocalFileSystem::openFile(const Char *filename, Int access, size_t buf
 	std::filesystem::path path = fixFilenameFromWindowsPath(filename, access);
 
 	if (path.empty()) {
+		return nullptr;
+	}
+
+	if (!(access & (File::WRITE | File::APPEND | File::CREATE)) && gxHiddenByManagedMod(filename)) {
 		return nullptr;
 	}
 
@@ -423,6 +438,10 @@ void StdLocalFileSystem::reset()
 //DECLARE_PERF_TIMER(StdLocalFileSystem_doesFileExist)
 Bool StdLocalFileSystem::doesFileExist(const Char *filename) const
 {
+	if (gxHiddenByManagedMod(filename)) {
+		return FALSE;
+	}
+
 	std::filesystem::path path = fixFilenameFromWindowsPath(filename, 0);
 	if(path.empty()) {
 		return FALSE;
@@ -530,6 +549,10 @@ void StdLocalFileSystem::getFileListInDirectory(const AsciiString& currentDirect
 
 Bool StdLocalFileSystem::getFileInfo(const AsciiString& filename, FileInfo *fileInfo) const
 {
+	if (gxHiddenByManagedMod(filename.str())) {
+		return FALSE;
+	}
+
 	std::filesystem::path path = fixFilenameFromWindowsPath(filename.str(), 0);
 
 	if(path.empty()) {

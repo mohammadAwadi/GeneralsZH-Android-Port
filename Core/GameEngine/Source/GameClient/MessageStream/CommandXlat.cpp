@@ -3529,7 +3529,7 @@ GameMessageDisposition CommandTranslator::translateGameMessage(const GameMessage
 			break;
 		}
 
-#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)//may be defined in GameCommon.h
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR // Zero Hour cheats only
     case GameMessage::MSG_CHEAT_RUNSCRIPT1:
     case GameMessage::MSG_CHEAT_RUNSCRIPT2:
     case GameMessage::MSG_CHEAT_RUNSCRIPT3:
@@ -3602,7 +3602,17 @@ GameMessageDisposition CommandTranslator::translateGameMessage(const GameMessage
 						if (idx == idxOrig)
 							break;
 
-					} while (ThePlayerList->getNthPlayer(idx) == ThePlayerList->getNeutralPlayer());
+						// GeneralsX @bugfix Android port 08/12/2026 Only the sides actually playing:
+						// the cheat overlay's Switch Teams also landed on the map's own script players
+						// (civilians, creeps, observers), which are not in the game's player list.
+						// A playable faction, not an observer, not defeated -- else skip it.
+						{
+							const Player *candidate = ThePlayerList->getNthPlayer(idx);
+							if (candidate != nullptr && candidate != ThePlayerList->getNeutralPlayer()
+								&& candidate->isPlayableSide() && candidate->isPlayerActive())
+								break;
+						}
+					} while (TRUE);
 
 					Player* player = ThePlayerList->getNthPlayer(idx);
 					rts::changeLocalPlayer(player);
@@ -5585,6 +5595,19 @@ static Bool isSystemMessage( const GameMessage *msg )
 		// pauses the game with input off: without this the translator destroyed every cheat the menu sent
 		// (owner, a54: the messages showed, the money did not change). The logic still refuses it in any
 		// game with more than one human (GXSinglePlayerCheat.h).
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR
+		case GameMessage::MSG_CHEAT_TOGGLE_SPECIAL_POWER_DELAYS:
+		case GameMessage::MSG_CHEAT_SWITCH_TEAMS:
+		case GameMessage::MSG_CHEAT_TOGGLE_HAND_OF_GOD_MODE:
+		case GameMessage::MSG_CHEAT_INSTANT_BUILD:
+		case GameMessage::MSG_CHEAT_DESHROUD:
+		case GameMessage::MSG_CHEAT_ADD_CASH:
+		case GameMessage::MSG_CHEAT_GIVE_ALL_SCIENCES:
+		case GameMessage::MSG_CHEAT_GIVE_SCIENCEPURCHASEPOINTS:
+		case GameMessage::MSG_CHEAT_SHOW_HEALTH:
+		case GameMessage::MSG_CHEAT_TOGGLE_MESSAGE_TEXT:
+			return TRUE;
+#endif
 		case GameMessage::MSG_GX_SINGLE_PLAYER_CHEAT:
 			return TRUE;
 	}

@@ -126,6 +126,7 @@ static void gxRequestSurfaceFrameRate(SDL_Window *window)
 #endif
 #include "SDL3Device/GameClient/TouchInput.h"
 #include "SDL3Device/GameClient/AndroidTextEditor.h"
+#include "SDL3Device/GameClient/AndroidCheatOverlay.h"
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
@@ -3091,6 +3092,9 @@ void SDL3GameEngine::pollSDL3Events(void)
 #if defined(__ANDROID__)
 	// Whatever the EditText bar sent since the last frame, applied on this thread.
 	AndroidTextEditor::pump();
+#if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+	AndroidCheatOverlay::pump();
+#endif
 #endif
 
 #if defined(SAGE_MOBILE_PLATFORM)

@@ -148,6 +148,7 @@ public:
 
 	void loadMods();
 	void loadManagedMods(); ///< GeneralsX: the mods switched on in the Android launcher's Mods screen (GXManagedMods.h)
+	Bool isProvidedByManagedMod(const Char *filename) const; ///< GeneralsX: true when the top archive holding filename is a launcher-managed mod
 
 	ArchivedDirectoryInfo* friend_getArchivedDirectoryInfo(const Char* directory);
 

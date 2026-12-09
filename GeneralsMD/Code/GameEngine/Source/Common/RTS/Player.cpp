@@ -1183,6 +1183,13 @@ Player  *Player::getCurrentEnemy()
 }
 
 //-------------------------------------------------------------------------------------------------
+void Player::gxDiplomacyChanged(Player *preferredEnemy)
+{
+	if (m_ai)
+		m_ai->gxDiplomacyChanged(preferredEnemy);
+}
+
+//-------------------------------------------------------------------------------------------------
 // PlayerObjectFindInfo is used to find a player's object. For example, we iterate through
 // to find a player's command center, or a specific building capable of firing the specified
 // special power.

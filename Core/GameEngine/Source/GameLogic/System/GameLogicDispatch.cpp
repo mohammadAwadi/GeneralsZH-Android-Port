@@ -696,6 +696,63 @@ void GameLogic::logicMessageDispatcher( GameMessage *msg, void *userData )
 				case GXSinglePlayerCheat::ADD_GENERAL_POINT:
 					msgPlayer->addSciencePurchasePoints(1);
 					break;
+				// GeneralsX @feature Android port 09/12/2026 Floating cheat button: instant build for
+				// every side (computer players too), and switching sides between enemy and ally.
+				case GXSinglePlayerCheat::INSTANT_BUILD_ALL:
+				{
+					const Bool enable = !GXSinglePlayerCheat::allSidesBuildInstantly();
+					for (Int n = 0; n < ThePlayerList->getPlayerCount(); ++n)
+					{
+						Player *player = ThePlayerList->getNthPlayer(n);
+						if (player != nullptr && player != ThePlayerList->getNeutralPlayer())
+							player->enableInstantBuild(enable);
+					}
+					break;
+				}
+				case GXSinglePlayerCheat::SET_LAST_MAN_STANDING:
+				{
+					if (msg->getArgumentCount() >= 2)
+						GXSinglePlayerCheat::diplomacyState().lastManStanding = msg->getArgument(1)->integer != 0;
+					break;
+				}
+				case GXSinglePlayerCheat::SET_DIPLOMACY:
+				{
+					// Any two sides, both ways: the cheat menu's diplomacy matrix.
+					if (msg->getArgumentCount() < 4)
+						break;
+					const Int indexA = msg->getArgument(1)->integer;
+					const Int indexB = msg->getArgument(2)->integer;
+					const Int relation = msg->getArgument(3)->integer;
+					const Int count = ThePlayerList->getPlayerCount();
+					if (indexA < 0 || indexA >= count || indexB < 0 || indexB >= count || indexA == indexB
+						|| (relation != ENEMIES && relation != ALLIES))
+						break;
+					Player *sideA = ThePlayerList->getNthPlayer(indexA);
+					Player *sideB = ThePlayerList->getNthPlayer(indexB);
+					if (!GXSinglePlayerCheat::isDiplomacySide(sideA) || !GXSinglePlayerCheat::isDiplomacySide(sideB))
+						break;
+					// A betrayal is final: those two sides stay enemies.
+					if (relation == ALLIES && GXSinglePlayerCheat::isBetrayed(indexA, indexB))
+						break;
+					sideA->setPlayerRelationship(sideB, (Relationship)relation);
+					sideB->setPlayerRelationship(sideA, (Relationship)relation);
+
+#if RTS_ZEROHOUR
+					// Computer players re-pick their target: two sides made enemies turn on each other
+					// at once, everyone else drops a target that is no longer an enemy.
+					for (Int n = 0; n < count; ++n)
+					{
+						Player *player = ThePlayerList->getNthPlayer(n);
+						if (player == nullptr)
+							continue;
+						Player *preferred = nullptr;
+						if (relation == ENEMIES)
+							preferred = player == sideA ? sideB : player == sideB ? sideA : nullptr;
+						player->gxDiplomacyChanged(preferred);
+					}
+#endif
+					break;
+				}
 				default:
 					break;
 			}
@@ -704,7 +761,7 @@ void GameLogic::logicMessageDispatcher( GameMessage *msg, void *userData )
 			break;
 		}
 
-#if defined(RTS_DEBUG) || defined (_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#if defined(RTS_DEBUG)
 
 		case GameMessage::MSG_DEBUG_KILL_SELECTION:
 		{
@@ -716,6 +773,9 @@ void GameLogic::logicMessageDispatcher( GameMessage *msg, void *userData )
 			onDebugHurtObject(msg);
 			break;
 		}
+#endif
+
+#if defined(RTS_DEBUG) || (defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) && RTS_ZEROHOUR)
 		case GameMessage::MSG_DEBUG_KILL_OBJECT:
 		{
 			onDebugKillObject(msg);
@@ -1577,7 +1637,7 @@ bool GameLogic::onDoCheer(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlySe
 	return true;
 }
 
-#if defined(RTS_DEBUG) || defined (_ALLOW_DEBUG_CHEATS_IN_RELEASE)
+#if defined(RTS_DEBUG)
 
 bool GameLogic::onDebugKillSelection(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlySelectedGroup)
 {
@@ -1614,6 +1674,9 @@ bool GameLogic::onDebugHurtObject(MAYBE_UNUSED GameMessage *msg)
 	return true;
 }
 
+#endif // RTS_DEBUG
+
+#if defined(RTS_DEBUG) || defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
 bool GameLogic::onDebugKillObject(MAYBE_UNUSED GameMessage *msg)
 {
 	Object* objToHurt = TheGameLogic->findObjectByID( msg->getArgument( 0 )->objectID );
@@ -1624,7 +1687,6 @@ bool GameLogic::onDebugKillObject(MAYBE_UNUSED GameMessage *msg)
 
 	return true;
 }
-
 #endif
 
 bool GameLogic::onEnter(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlySelectedGroup)

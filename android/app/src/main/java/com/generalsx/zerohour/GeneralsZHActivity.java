@@ -60,6 +60,36 @@ public class GeneralsZHActivity extends SDLActivity {
 
     private static final String TAG = "GeneralsZH";
 
+    private CheatOverlayView cheatOverlayView;
+
+
+    private static native boolean nativeCheatOverlayEnabled();
+    private static native void nativeCheatOverlayCommand(int command);
+
+    void sendCheatOverlayCommand(int command) {
+        nativeCheatOverlayCommand(command);
+    }
+
+    // GeneralsX @feature Android port 09/12/2026 Called from native (AndroidCheatOverlay.cpp) with the
+    // sides for the cheat menu's diplomacy list, after the menu asked for them.
+    @SuppressWarnings("unused")
+    public void setCheatOverlayPlayers(String payload) {
+        runOnUiThread(() -> {
+            if (cheatOverlayView != null) {
+                cheatOverlayView.updatePlayers(payload == null ? "" : payload);
+            }
+        });
+    }
+
+    @SuppressWarnings("unused")
+    public void setCheatOverlayVisible(boolean visible) {
+        runOnUiThread(() -> {
+            if (cheatOverlayView != null) {
+                cheatOverlayView.setVisible(visible);
+            }
+        });
+    }
+
     // GeneralsX @feature Android port 23/09/2026 Launch options from the Replay check
     // screen (ReplayCheckActivity): play one replay, optionally fast-forwarded to a frame
     // or through to the end, and quit with a result file. A normal launch carries none
@@ -428,6 +458,14 @@ public class GeneralsZHActivity extends SDLActivity {
         }
 
         super.onCreate(savedInstanceState);
+
+        if (SetupActivity.GAME_ZERO_HOUR.equals(game)
+                && nativeCheatOverlayEnabled() && mLayout != null
+                && CheatOverlayView.isEnabled(this)) {
+            // Hidden/shown by the player with the button's own controls (CheatOverlayView);
+            // not created at all when the launcher's "Show cheat button" switch is off.
+            cheatOverlayView = new CheatOverlayView(this, mLayout);
+        }
     }
 
     // GeneralsX @bugfix Android port 02/08/2026 A tester reported the camera
