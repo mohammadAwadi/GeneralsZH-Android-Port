@@ -15,10 +15,10 @@
 > **This repository is a modified version** of
 > [MYSOREZ/GeneralsZH-Android-Port](https://github.com/MYSOREZ/GeneralsZH-Android-Port), made by
 > **Mohammad Alwadi**. It is not the official build of that project: problems found in this
-> edition should be reported [here](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/issues),
+> edition should be reported [here](https://github.com/MohammadAlwadi/GeneralsZH-Android-Port/issues),
 > not to the original project. Everything below this section is the original project's README.
 
-**[⬇️ Download the latest Alwadi Edition APK](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/releases/latest)**
+**[⬇️ Download the latest Alwadi Edition APK](https://github.com/MohammadAlwadi/GeneralsZH-Android-Port/releases/latest)**
 
 ### What's new in this edition
 
@@ -45,7 +45,7 @@
 
 <div dir="rtl">
 
-**نسخة معدّلة** من مشروع [MYSOREZ/GeneralsZH-Android-Port](https://github.com/MYSOREZ/GeneralsZH-Android-Port)، بواسطة **Mohammad Alwadi**. ليست النسخة الرسمية لذلك المشروع، فأبلغ عن مشاكل هذه النسخة [هنا](https://github.com/mohammadAwadi/GeneralsZH-Android-Port/issues).
+**نسخة معدّلة** من مشروع [MYSOREZ/GeneralsZH-Android-Port](https://github.com/MYSOREZ/GeneralsZH-Android-Port)، بواسطة **Mohammad Alwadi**. ليست النسخة الرسمية لذلك المشروع، فأبلغ عن مشاكل هذه النسخة [هنا](https://github.com/MohammadAlwadi/GeneralsZH-Android-Port/issues).
 
 - **قائمة الغش** (اللعب الفردي فقط): لمسة دمار تعمل باللمس، بناء فوري للجميع، دبلوماسية كاملة بين كل الأطراف (عدو / حليف)، خيار "حتى آخر لاعب"، وقاعدة الخيانة.
 - **شكل جديد** بأقسام قابلة للطي، وإخفاء الزر في لسان على حافة الشاشة.
@@ -399,7 +399,7 @@ work that this repo inherits everywhere:
   [GeneralsOnline](https://www.playgenerals.online), the online service and PC client
   whose client this port brings to Android, and whose community data patch and
   maps the launcher downloads
-- **[mohammadAwadi/GeneralsZH-Android-Port](https://github.com/mohammadAwadi/GeneralsZH-Android-Port)
+- **[MohammadAlwadi/GeneralsZH-Android-Port](https://github.com/MohammadAlwadi/GeneralsZH-Android-Port)
   (Alwadi Edition)** — a modified version of the Android port below, by **Mohammad Alwadi**:
   cheat menu, diplomacy, mod file priority, local build script (see the Alwadi Edition section at the top)
 - **This fork** — the Android port (the GeneralsOnline client on Android,
